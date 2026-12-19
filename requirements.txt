@@ -33,6 +33,8 @@ multidict==7.3.0
 ordered-set==4.1.0
 packaging==26.4
 propcache==0.5.4
+psycopg==3.3.10
+psycopg-binary==3.3.10
 pydantic==2.14.4
 pydantic_core==2.50.5
 python-dateutil==4.0.0
