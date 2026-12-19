@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RecallAI - Customer Feedback</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #e2e8f0;
+        }
+
+        .stars {
+            color: #f59e0b;
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .comment {
+            max-width: 300px;
+            overflow-wrap: anywhere;
+            color: #475569;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .rating-summary {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .rating-item {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .rating-item strong {
+            display: block;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .rating-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <a class="back" href="{{ url_for('admin.dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+        <h1>Customer Feedback</h1>
+
+        <p class="subtitle">
+            Review customer ratings and support experience.
+        </p>
+
+        <!-- Statistics -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3>Total Feedback</h3>
+                <div class="stat-number">{{ total_feedback }}</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Rating</h3>
+                <div class="stat-number">
+                    {{ "%.2f"|format(average_rating) }} / 5
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Five-Star Reviews</h3>
+                <div class="stat-number">{{ five_star }}</div>
+            </div>
+
+        </div>
+
+        <!-- Rating Breakdown -->
+
+        <div class="card">
+
+            <h2>Rating Breakdown</h2>
+
+            <div class="rating-summary">
+
+                <div class="rating-item">
+                    <span class="stars">★★★★★</span>
+                    <strong>{{ five_star }}</strong>
+                </div>
+
+                <div class="rating-item">
+                    <span class="stars">★★★★</span>
+                    <strong>{{ four_star }}</strong>
+                </div>
+
+                <div class="rating-item">
+                    <span class="stars">★★★</span>
+                    <strong>{{ three_star }}</strong>
+                </div>
+
+                <div class="rating-item">
+                    <span class="stars">★★</span>
+                    <strong>{{ two_star }}</strong>
+                </div>
+
+                <div class="rating-item">
+                    <span class="stars">★</span>
+                    <strong>{{ one_star }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Feedback Table -->
+
+        <div class="card">
+
+            <h2>All Customer Reviews</h2>
+
+            <p class="subtitle">
+                Total submitted reviews: {{ total_feedback }}
+            </p>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Ticket</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Submitted Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for feedback, customer, ticket in feedback_list %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ customer.name }}</strong>
+                                <br>
+                                <small>{{ customer.email }}</small>
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('admin.ticket_details', ticket_id=ticket.id) }}">
+                                    #{{ ticket.id }} - {{ ticket.subject }}
+                                </a>
+                            </td>
+
+                            <td>
+                                <span class="stars">
+                                    {{ "★" * feedback.rating }}{{ "☆" * (5 - feedback.rating) }}
+                                </span>
+                                <br>
+                                {{ feedback.rating }}/5
+                            </td>
+
+                            <td class="comment">
+                                {{ feedback.comment or "No written comment." }}
+                            </td>
+
+                            <td>
+                                {{ feedback.created_at.strftime('%d-%m-%Y') if feedback.created_at else 'N/A' }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No customer feedback has been submitted yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

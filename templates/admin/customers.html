@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RecallAI - Customer Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input {
+            padding: 12px;
+            flex: 1;
+            min-width: 220px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .clear {
+            padding: 10px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .customer-link {
+            font-weight: bold;
+        }
+
+        .ticket-count {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        .customer-total {
+            color: #64748b;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Back to Dashboard -->
+        <a class="back" href="{{ url_for('admin.dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+        <!-- Page Heading -->
+        <h1>Customer Management</h1>
+
+        <p class="subtitle">
+            View, search and manage registered RecallAI customers.
+        </p>
+
+        <!-- Search Section -->
+        <div class="card">
+
+            <h2>Search Customers</h2>
+
+            <form class="search-form" method="GET" action="{{ url_for('admin.customers') }}">
+
+                <input type="search" name="search" placeholder="Search customer name or email..."
+                    value="{{ search_query }}" maxlength="150">
+
+                <button type="submit">
+                    Search
+                </button>
+
+                <a class="clear" href="{{ url_for('admin.customers') }}">
+                    Clear
+                </a>
+
+            </form>
+
+        </div>
+
+        <!-- Customer Table -->
+        <div class="card">
+
+            <h2>Registered Customers</h2>
+
+            <p class="customer-total">
+                Showing {{ customers|length }} customer(s)
+            </p>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Registered Date</th>
+                            <th>Total Tickets</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for customer in customers %}
+
+                        <tr>
+
+                            <td>
+                                {{ customer.id }}
+                            </td>
+
+                            <td>
+                                <a class="customer-link"
+                                    href="{{ url_for('admin.customer_details', customer_id=customer.id) }}">
+                                    {{ customer.name }}
+                                </a>
+                            </td>
+
+                            <td>
+                                {{ customer.email }}
+                            </td>
+
+                            <td>
+                                {{ customer.created_at.strftime('%d-%m-%Y') if customer.created_at else 'N/A' }}
+                            </td>
+
+                            <td>
+                                <span class="ticket-count">
+                                    {{ customer.tickets|length }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No customers found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

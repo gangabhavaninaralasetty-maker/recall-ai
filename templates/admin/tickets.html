@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecallAI - Ticket Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #e2e8f0;
+        }
+
+        .status,
+        .priority {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .open {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .resolved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .low {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .medium {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .high {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 850px) {
+            .filters {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 15px;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <a class="back" href="{{ url_for('admin.dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+        <h1>Ticket Management</h1>
+        <p>Search, filter and manage customer support tickets.</p>
+
+        <div class="card">
+            <h2>Filter Tickets</h2>
+
+            <form method="GET" action="{{ url_for('admin.tickets') }}">
+
+                <div class="filters">
+
+                    <input type="search" name="search" placeholder="Ticket ID or subject" value="{{ search_query }}">
+
+                    <select name="status">
+                        <option value="">All Statuses</option>
+                        <option value="Open" {% if status_filter=='Open' %}selected{% endif %}>Open</option>
+                        <option value="In Progress" {% if status_filter=='In Progress' %}selected{% endif %}>In Progress
+                        </option>
+                        <option value="Resolved" {% if status_filter=='Resolved' %}selected{% endif %}>Resolved</option>
+                    </select>
+
+                    <select name="priority">
+                        <option value="">All Priorities</option>
+                        <option value="Low" {% if priority_filter=='Low' %}selected{% endif %}>Low</option>
+                        <option value="Medium" {% if priority_filter=='Medium' %}selected{% endif %}>Medium</option>
+                        <option value="High" {% if priority_filter=='High' %}selected{% endif %}>High</option>
+                        <option value="Critical" {% if priority_filter=='Critical' %}selected{% endif %}>Critical
+                        </option>
+                    </select>
+
+                    <select name="category">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category }}" {% if category_filter==category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                </div>
+
+                <div class="actions">
+                    <button type="submit">Apply Filters</button>
+                    <a href="{{ url_for('admin.tickets') }}">Clear Filters</a>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="card">
+
+            <h2>Support Tickets</h2>
+            <p>Matching tickets: {{ tickets|length }}</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Subject</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td>#{{ ticket.id }}</td>
+                            <td>{{ ticket.customer.name }}</td>
+                            <td>{{ ticket.subject }}</td>
+                            <td>{{ ticket.category }}</td>
+
+                            <td>
+                                <span class="priority {{ ticket.priority|lower }}">
+                                    {{ ticket.priority }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status
+                                {% if ticket.status == 'Open' %}open
+                                {% elif ticket.status == 'In Progress' %}progress
+                                {% else %}resolved{% endif %}">
+                                    {{ ticket.status }}
+                                </span>
+                            </td>
+
+                            <td>{{ ticket.created_at.strftime('%d-%m-%Y') }}</td>
+
+                            <td>
+                                <a href="{{ url_for('admin.ticket_details', ticket_id=ticket.id) }}">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No matching tickets found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+</body>
+
+</html>

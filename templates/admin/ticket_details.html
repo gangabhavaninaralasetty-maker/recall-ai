@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecallAI - Ticket Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .message {
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 10px;
+        }
+
+        .customer {
+            background: #dbeafe;
+        }
+
+        .assistant {
+            background: #f1f5f9;
+        }
+
+        .admin {
+            background: #dcfce7;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        .back {
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <a class="back" href="{{ url_for('admin.dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+        <h1>Ticket #{{ ticket.id }}</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endwith %}
+
+
+        <div class="card">
+            <h2>Customer Information</h2>
+            <p><span class="label">Name:</span> {{ ticket.customer.name }}</p>
+            <p><span class="label">Email:</span> {{ ticket.customer.email }}</p>
+        </div>
+
+        <div class="card">
+
+            <div class="card">
+                <h2>Reply to Customer</h2>
+
+                {% if ticket.status != "Resolved" %}
+                <form method="POST" action="{{ url_for('admin.reply_to_ticket', ticket_id=ticket.id) }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <textarea name="reply" rows="5" maxlength="5000" required
+                        placeholder="Write your response to the customer..."
+                        style="width:100%; padding:12px; box-sizing:border-box;">
+        </textarea>
+
+                    <br><br>
+
+                    <button type="submit">Send Reply</button>
+                </form>
+                {% else %}
+                <p>This ticket is resolved. Reopen it before replying.</p>
+                {% endif %}
+            </div>
+
+            <h2>Ticket Information</h2>
+            <p><span class="label">Subject:</span> {{ ticket.subject }}</p>
+            <p><span class="label">Category:</span> {{ ticket.category }}</p>
+            <p><span class="label">Priority:</span> {{ ticket.priority }}</p>
+            <p><span class="label">Status:</span> {{ ticket.status }}</p>
+            <p><span class="label">Description:</span> {{ ticket.description }}</p>
+            <p><span class="label">Created:</span>
+                {{ ticket.created_at.strftime('%d-%m-%Y %H:%M') }}
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Conversation History</h2>
+
+            {% for message in messages %}
+            <div class="message
+                {% if message.sender == 'user' %}customer
+                {% elif message.sender == 'admin' %}admin
+                {% else %}assistant{% endif %}">
+
+                <strong>{{ message.sender|capitalize }}</strong>
+                <p>{{ message.content }}</p>
+                <small>
+                    {{ message.created_at.strftime('%d-%m-%Y %H:%M') }}
+                </small>
+            </div>
+            {% else %}
+            <p>No conversation messages found.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</body>
+
+</html>
+
+<div class="card">
+    <h2>Update Ticket Status</h2>
+
+    <form method="POST" action="{{ url_for('admin.update_ticket_status', ticket_id=ticket.id) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="status">Select Status:</label>
+
+        <select name="status" id="status" required>
+            <option value="Open" {% if ticket.status=='Open' %}selected{% endif %}>
+                Open
+            </option>
+
+            <option value="In Progress" {% if ticket.status=='In Progress' %}selected{% endif %}>
+                In Progress
+            </option>
+
+            <option value="Resolved" {% if ticket.status=='Resolved' %}selected{% endif %}>
+                Resolved
+            </option>
+        </select>
+
+        <button type="submit">Update Status</button>
+    </form>
+</div>

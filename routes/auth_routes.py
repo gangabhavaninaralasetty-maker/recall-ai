@@ -1,5 +1,4 @@
 
-
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import select
@@ -55,10 +54,15 @@ def register():
     return render_template("auth/register.html")
 
 
+
 @auth.route("/login", methods=["GET", "POST"])
 def login():
 
     if current_user.is_authenticated:
+
+        if current_user.role == "admin":
+            return redirect(url_for("admin.dashboard"))
+
         return redirect(url_for("customer.dashboard"))
 
     if request.method == "POST":
@@ -72,20 +76,26 @@ def login():
 
         if user and user.check_password(password):
 
+            if user.role not in ["customer", "admin"]:
+                flash("Access denied.", "danger")
+                return redirect(url_for("auth.login"))
+
             login_user(user)
+
             flash("Login successful.", "success")
 
-            if user.role == "customer":
-                return redirect(url_for("customer.dashboard"))
+            if user.role == "admin":
+                return redirect(url_for("admin.dashboard"))
 
-            return "Access denied", 403
+            return redirect(url_for("customer.dashboard"))
 
         flash("Invalid email or password.", "danger")
 
     return render_template("auth/login.html")
 
 
-@auth.route("/logout")
+
+@auth.route("/logout", methods=["POST"])
 @login_required
 def logout():
 
