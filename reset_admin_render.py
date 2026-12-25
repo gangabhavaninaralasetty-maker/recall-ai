@@ -1,4 +1,5 @@
 import os
+
 from app import app
 from extensions import db
 from models.user import User
@@ -22,6 +23,7 @@ with app.app_context():
             email=EMAIL,
             role="admin"
         )
+
         db.session.add(admin)
         print("Admin account created.")
 
@@ -36,4 +38,5 @@ with app.app_context():
     admin.set_password(password)
     db.session.commit()
 
+    print("Render admin password reset successfully!")
     print("LIVE ADMIN SETUP SUCCESSFUL")
