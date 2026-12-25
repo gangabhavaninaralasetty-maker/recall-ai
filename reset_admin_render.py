@@ -1,28 +1,39 @@
 import os
 from app import app
 from extensions import db
-from models import User
+from models.user import User
 
+EMAIL = "gangabhavaninaralasetty2@gmail.com"
 
 with app.app_context():
 
-    email = "gangabhavaninaralasetty2@gmail.com"
     password = os.environ.get("ADMIN_RESET_PASSWORD")
 
     if not password or len(password) < 12:
         raise RuntimeError(
-            "Set ADMIN_RESET_PASSWORD with at least 12 characters"
+            "ADMIN_RESET_PASSWORD missing or too short"
         )
 
-    admin = User.query.filter_by(
-        email=email,
-        role="admin"
-    ).first()
+    admin = User.query.filter_by(email=EMAIL).first()
 
     if admin is None:
-        raise RuntimeError("Admin account not found in live database")
+        admin = User(
+            name="Admin",
+            email=EMAIL,
+            role="admin"
+        )
+        db.session.add(admin)
+        print("Admin account created.")
+
+    elif admin.role != "admin":
+        raise RuntimeError(
+            "Existing account is not an admin. No changes made."
+        )
+
+    else:
+        print("Existing admin account found.")
 
     admin.set_password(password)
     db.session.commit()
 
-    print("Render admin password reset successfully!")
+    print("LIVE ADMIN SETUP SUCCESSFUL")
